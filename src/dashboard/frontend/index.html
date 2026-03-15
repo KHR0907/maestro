@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maestro Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #232733;
+      --border: #2e3345;
+      --text: #e1e4ed;
+      --text-dim: #8b8fa3;
+      --accent: #6c5ce7;
+      --accent-light: #a29bfe;
+      --green: #00b894;
+      --yellow: #fdcb6e;
+      --red: #e17055;
+      --blue: #74b9ff;
+      --orange: #f39c12;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* --- Layout --- */
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .logo h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .logo span {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-left: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .status-badge.running {
+      background: rgba(0, 184, 148, 0.15);
+      color: var(--green);
+    }
+
+    .status-badge.stopped {
+      background: rgba(225, 112, 85, 0.15);
+      color: var(--red);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--border);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-light);
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 32px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* --- Stats Grid --- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .stat-sub {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .stat-value.green { color: var(--green); }
+    .stat-value.yellow { color: var(--yellow); }
+    .stat-value.blue { color: var(--blue); }
+    .stat-value.accent { color: var(--accent-light); }
+
+    /* --- Section --- */
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .section-count {
+      font-size: 13px;
+      color: var(--text-dim);
+      background: var(--surface2);
+      padding: 2px 10px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+
+    /* --- Agent Table --- */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover td {
+      background: rgba(108, 92, 231, 0.04);
+    }
+
+    .issue-id {
+      font-weight: 600;
+      color: var(--accent-light);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-running {
+      background: rgba(0, 184, 148, 0.15);
+      color: var(--green);
+    }
+
+    .badge-retry {
+      background: rgba(253, 203, 110, 0.15);
+      color: var(--yellow);
+    }
+
+    .badge-completed {
+      background: rgba(116, 185, 255, 0.15);
+      color: var(--blue);
+    }
+
+    .badge-failed {
+      background: rgba(225, 112, 85, 0.15);
+      color: var(--red);
+    }
+
+    .token-count {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .elapsed {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .event-text {
+      font-size: 13px;
+      color: var(--text-dim);
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .turn-badge {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      background: var(--surface2);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* --- Kanban (Issues) --- */
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kanban-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .kanban-header {
+      padding: 12px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .kanban-count {
+      background: var(--border);
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .kanban-items {
+      padding: 8px;
+      min-height: 80px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .kanban-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      cursor: default;
+      transition: border-color 0.15s;
+    }
+
+    .kanban-card:hover {
+      border-color: var(--accent);
+    }
+
+    .kanban-card:last-child { margin-bottom: 0; }
+
+    .kanban-card-id {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-light);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .kanban-card-title {
+      font-size: 13px;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .kanban-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .priority-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .priority-1 { background: var(--red); }
+    .priority-2 { background: var(--orange); }
+    .priority-3 { background: var(--yellow); }
+    .priority-4 { background: var(--blue); }
+
+    /* --- LLM Usage --- */
+    .usage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .usage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .usage-bar-wrap {
+      margin-top: 12px;
+    }
+
+    .usage-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .usage-bar {
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .usage-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      transition: width 0.5s ease;
+    }
+
+    /* --- Empty state --- */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-dim);
+    }
+
+    .empty-state-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    /* --- Modal --- */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 480px;
+      max-width: 90vw;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: var(--surface2);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .form-group textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .form-group .form-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .form-error {
+      color: var(--red);
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    /* --- Log Drawer --- */
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+    }
+
+    .drawer-overlay.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 520px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 101;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .drawer-close:hover { background: var(--surface2); }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+
+    .log-entry {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .log-entry:last-child { border-bottom: none; }
+
+    .log-time {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .log-event {
+      font-weight: 500;
+      margin: 2px 0;
+    }
+
+    .log-msg {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    /* --- Tabs --- */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      font-size: 14px;
+      color: var(--text-dim);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      color: var(--accent-light);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+      header { padding: 12px 16px; }
+      main { padding: 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .drawer { width: 100%; }
+    }
+
+    /* --- Scrollbar --- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">M</div>
+        <div>
+          <h1>Maestro <span>v0.1.0</span></h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div id="statusBadge" class="status-badge stopped">
+          <div class="status-dot"></div>
+          <span>Connecting...</span>
+        </div>
+        <span id="uptime" style="font-size:13px;color:var(--text-dim)"></span>
+        <button class="btn btn-primary" onclick="refreshData()">Refresh</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" data-tab="overview">Overview</button>
+        <button class="tab" data-tab="issues">Issues</button>
+        <button class="tab" data-tab="agents">Agents</button>
+        <button class="tab" data-tab="usage">Usage</button>
+      </div>
+
+      <!-- Overview Tab -->
+      <div id="tab-overview" class="tab-panel active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Active Agents</div>
+            <div id="statActive" class="stat-value green">-</div>
+            <div class="stat-sub">currently running</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Queued / Retrying</div>
+            <div id="statQueued" class="stat-value yellow">-</div>
+            <div class="stat-sub">waiting for retry</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed Today</div>
+            <div id="statCompleted" class="stat-value blue">-</div>
+            <div class="stat-sub">issues processed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Est. Cost</div>
+            <div id="statCost" class="stat-value accent">-</div>
+            <div class="stat-sub">tokens: <span id="statTokens">-</span></div>
+          </div>
+        </div>
+
+        <!-- Running Agents Table -->
+        <div class="section">
+          <div class="section-header">
+            <div style="display:flex;align-items:center">
+              <span class="section-title">Running Agents</span>
+              <span id="agentCount" class="section-count">0</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Issue</th>
+                  <th>State</th>
+                  <th>Turns</th>
+                  <th>Tokens</th>
+                  <th>Elapsed</th>
+                  <th>Last Event</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="agentTableBody">
+                <tr><td colspan="7" class="empty-state">No active agents</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Retry Queue -->
+        <div class="section">
+          <div class="section-header">
+            <div style="display:flex;align-items:center">
+              <span class="section-title">Retry Queue</span>
+              <span id="retryCount" class="section-count">0</span>
+            </div>
+          </div>
+          <div id="retryTable" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Issue</th>
+                  <th>Attempt</th>
+                  <th>Retry At</th>
+                  <th>Error</th>
+                </tr>
+              </thead>
+              <tbody id="retryTableBody">
+                <tr><td colspan="4" class="empty-state">No retries queued</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issues Tab -->
+      <div id="tab-issues" class="tab-panel">
+        <div class="section">
+          <div class="section-header">
+            <div style="display:flex;align-items:center">
+              <span class="section-title">Issue Board</span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn" onclick="openModal('projectModal')">+ New Project</button>
+              <button class="btn btn-primary" onclick="openNewIssueModal()">+ New Issue</button>
+            </div>
+          </div>
+        </div>
+        <div class="kanban" id="kanbanBoard">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Agents Tab (detailed) -->
+      <div id="tab-agents" class="tab-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Issue</th>
+                <th>Status</th>
+                <th>Workspace</th>
+                <th>Turns</th>
+                <th>Input Tokens</th>
+                <th>Output Tokens</th>
+                <th>Started</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="agentsDetailBody">
+              <tr><td colspan="8" class="empty-state">No agent data</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Usage Tab -->
+      <div id="tab-usage" class="tab-panel">
+        <div class="stats-grid" style="margin-bottom:24px">
+          <div class="stat-card">
+            <div class="stat-label">Total Input Tokens</div>
+            <div id="usageInput" class="stat-value blue">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Output Tokens</div>
+            <div id="usageOutput" class="stat-value accent">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Cost (Est.)</div>
+            <div id="usageCost" class="stat-value green">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Runtime</div>
+            <div id="usageRuntime" class="stat-value yellow">-</div>
+          </div>
+        </div>
+        <div class="usage-grid">
+          <div class="usage-card">
+            <div class="stat-label">Primary LLM</div>
+            <div id="usagePrimary" style="font-size:18px;font-weight:600;margin-top:4px">-</div>
+            <div class="usage-bar-wrap">
+              <div class="usage-bar-label">
+                <span>Input</span>
+                <span id="usageInputPct">-</span>
+              </div>
+              <div class="usage-bar"><div id="usageInputBar" class="usage-bar-fill" style="width:0%"></div></div>
+            </div>
+            <div class="usage-bar-wrap" style="margin-top:8px">
+              <div class="usage-bar-label">
+                <span>Output</span>
+                <span id="usageOutputPct">-</span>
+              </div>
+              <div class="usage-bar"><div id="usageOutputBar" class="usage-bar-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="usage-card">
+            <div class="stat-label">Fallback LLM</div>
+            <div id="usageFallback" style="font-size:18px;font-weight:600;margin-top:4px">-</div>
+            <div style="margin-top:12px;font-size:13px;color:var(--text-dim)">
+              Fallback is used when the primary LLM fails due to rate limits, timeouts, or server errors.
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Log Drawer -->
+  <div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+  <div id="drawer" class="drawer">
+    <div class="drawer-header">
+      <h3 id="drawerTitle">Agent Logs</h3>
+      <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+    </div>
+  </div>
+
+  <!-- Project Modal -->
+  <div id="projectModal" class="modal-overlay" onclick="if(event.target===this)closeModal('projectModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>New Project</h3>
+        <button class="modal-close" onclick="closeModal('projectModal')">&times;</button>
+      </div>
+      <form id="projectForm" onsubmit="submitProject(event)">
+        <div class="modal-body">
+          <div id="projectFormError" class="form-error"></div>
+          <div class="form-group">
+            <label>Project Name *</label>
+            <input type="text" name="name" required maxlength="255" placeholder="My Awesome Project">
+          </div>
+          <div class="form-group">
+            <label>Slug *</label>
+            <input type="text" name="slug" required maxlength="100" pattern="^[a-z0-9-]+$" placeholder="my-awesome-project">
+            <div class="form-hint">Lowercase letters, numbers, and hyphens only</div>
+          </div>
+          <div class="form-group">
+            <label>Repository URL</label>
+            <input type="text" name="repo_url" placeholder="https://github.com/org/repo">
+          </div>
+          <div class="form-group">
+            <label>Default Branch</label>
+            <input type="text" name="default_branch" value="main" placeholder="main">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('projectModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Issue Modal -->
+  <div id="issueModal" class="modal-overlay" onclick="if(event.target===this)closeModal('issueModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>New Issue</h3>
+        <button class="modal-close" onclick="closeModal('issueModal')">&times;</button>
+      </div>
+      <form id="issueForm" onsubmit="submitIssue(event)">
+        <div class="modal-body">
+          <div id="issueFormError" class="form-error"></div>
+          <div class="form-group">
+            <label>Project *</label>
+            <select name="project_id" required>
+              <option value="">Select a project...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Title *</label>
+            <input type="text" name="title" required maxlength="500" placeholder="Issue title">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" placeholder="Describe the issue..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select name="priority">
+              <option value="1">P1 - Urgent</option>
+              <option value="2">P2 - High</option>
+              <option value="3" selected>P3 - Medium</option>
+              <option value="4">P4 - Low</option>
+              <option value="0">P0 - None</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Assignee</label>
+            <input type="text" name="assignee" placeholder="username (optional)">
+          </div>
+          <div class="form-group">
+            <label>Labels</label>
+            <input type="text" name="labels" placeholder="bug, frontend (comma-separated)">
+            <div class="form-hint">Comma-separated list</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('issueModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Issue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+    let pollInterval = null;
+
+    // --- Tabs ---
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        if (tab.dataset.tab === 'issues') loadIssues();
+      });
+    });
+
+    // --- Escape key closes modals ---
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeModal('projectModal');
+        closeModal('issueModal');
+      }
+    });
+
+    // --- Data Fetching ---
+    async function fetchJSON(path) {
+      try {
+        const res = await fetch(API + path);
+        if (!res.ok) throw new Error(res.status);
+        return await res.json();
+      } catch (e) {
+        console.warn('Fetch failed:', path, e);
+        return null;
+      }
+    }
+
+    async function refreshData() {
+      await Promise.all([loadState(), loadAgents()]);
+    }
+
+    async function loadState() {
+      const data = await fetchJSON('/api/v1/dashboard/state');
+      if (!data) {
+        setBadge('stopped', 'Disconnected');
+        return;
+      }
+
+      setBadge(data.status, data.status === 'running' ? 'Running' : 'Stopped');
+      document.getElementById('uptime').textContent = data.uptime || '';
+      document.getElementById('statActive').textContent = data.agents?.active ?? 0;
+      document.getElementById('statQueued').textContent = data.agents?.queued ?? 0;
+      document.getElementById('statCompleted').textContent = data.agents?.completed_today ?? 0;
+
+      const cost = data.llm?.tokens_today?.estimated_cost_usd ?? 0;
+      document.getElementById('statCost').textContent = '$' + cost.toFixed(2);
+
+      const totalTokens = (data.llm?.tokens_today?.input ?? 0) + (data.llm?.tokens_today?.output ?? 0);
+      document.getElementById('statTokens').textContent = formatNumber(totalTokens);
+
+      // Usage tab
+      document.getElementById('usageInput').textContent = formatNumber(data.llm?.tokens_today?.input ?? 0);
+      document.getElementById('usageOutput').textContent = formatNumber(data.llm?.tokens_today?.output ?? 0);
+      document.getElementById('usageCost').textContent = '$' + cost.toFixed(4);
+      document.getElementById('usagePrimary').textContent = data.llm?.primary ?? '-';
+      document.getElementById('usageFallback').textContent = data.llm?.fallback ?? 'None configured';
+
+      const inputTok = data.llm?.tokens_today?.input ?? 0;
+      const outputTok = data.llm?.tokens_today?.output ?? 0;
+      const maxTok = Math.max(inputTok, outputTok, 1);
+      document.getElementById('usageInputBar').style.width = (inputTok / maxTok * 100) + '%';
+      document.getElementById('usageOutputBar').style.width = (outputTok / maxTok * 100) + '%';
+      document.getElementById('usageInputPct').textContent = formatNumber(inputTok) + ' tokens';
+      document.getElementById('usageOutputPct').textContent = formatNumber(outputTok) + ' tokens';
+    }
+
+    async function loadAgents() {
+      const agents = await fetchJSON('/api/v1/dashboard/agents');
+      if (!agents) return;
+
+      document.getElementById('agentCount').textContent = agents.length;
+      const tbody = document.getElementById('agentTableBody');
+
+      if (agents.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">&#x1F916;</div>No active agents</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = agents.map(a => {
+        const elapsed = a.started_at ? formatElapsed(Date.now()/1000 - a.started_at) : '-';
+        return `<tr>
+          <td><span class="issue-id">${esc(a.issue_identifier)}</span></td>
+          <td><span class="badge badge-running">${esc(a.state || 'running')}</span></td>
+          <td><span class="turn-badge">${a.turn_count || 0}</span></td>
+          <td class="token-count">${formatNumber(a.tokens?.total_tokens ?? 0)}</td>
+          <td class="elapsed">${elapsed}</td>
+          <td class="event-text">${esc(a.last_message || '-')}</td>
+          <td><button class="btn" onclick="openLogs('${esc(a.issue_id)}','${esc(a.issue_identifier)}')">Logs</button></td>
+        </tr>`;
+      }).join('');
+
+      // Also update detailed agents tab
+      const detailBody = document.getElementById('agentsDetailBody');
+      detailBody.innerHTML = agents.map(a => {
+        const started = a.started_at ? new Date(a.started_at * 1000).toLocaleTimeString() : '-';
+        return `<tr>
+          <td><span class="issue-id">${esc(a.issue_identifier)}</span></td>
+          <td><span class="badge badge-running">running</span></td>
+          <td style="font-size:12px;font-family:monospace;color:var(--text-dim)">-</td>
+          <td>${a.turn_count || 0}</td>
+          <td class="token-count">${formatNumber(a.tokens?.input_tokens ?? 0)}</td>
+          <td class="token-count">${formatNumber(a.tokens?.output_tokens ?? 0)}</td>
+          <td class="elapsed">${started}</td>
+          <td><button class="btn" onclick="openLogs('${esc(a.issue_id)}','${esc(a.issue_identifier)}')">Logs</button></td>
+        </tr>`;
+      }).join('');
+
+      // Load retry queue
+      const state = await fetchJSON('/api/v1/dashboard/state');
+      // Not available separately, but we use the state endpoint
+    }
+
+    async function loadIssues() {
+      const projects = await fetchJSON('/api/v1/projects');
+      if (!projects || projects.length === 0) {
+        document.getElementById('kanbanBoard').innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F4CB;</div>No projects. Create one via the API.</div>';
+        return;
+      }
+
+      const columns = {
+        todo: { label: 'Todo', items: [] },
+        in_progress: { label: 'In Progress', items: [] },
+        human_review: { label: 'Human Review', items: [] },
+        done: { label: 'Done', items: [] },
+      };
+
+      for (const proj of projects) {
+        const issues = await fetchJSON(`/api/v1/projects/${proj.slug}/issues`);
+        if (issues) {
+          issues.forEach(i => {
+            const col = columns[i.status] || columns.todo;
+            col.items.push({ ...i, project_slug: proj.slug });
+          });
+        }
+      }
+
+      const board = document.getElementById('kanbanBoard');
+      board.innerHTML = Object.entries(columns).map(([key, col]) => `
+        <div class="kanban-col">
+          <div class="kanban-header">
+            <span>${col.label}</span>
+            <span class="kanban-count">${col.items.length}</span>
+          </div>
+          <div class="kanban-items">
+            ${col.items.length === 0
+              ? '<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:13px">Empty</div>'
+              : col.items.map(i => `
+                <div class="kanban-card">
+                  <div class="kanban-card-id">${esc(i.identifier)}</div>
+                  <div class="kanban-card-title">${esc(i.title)}</div>
+                  <div class="kanban-card-meta">
+                    <span class="priority-dot priority-${i.priority}"></span>
+                    P${i.priority}
+                    ${i.assignee ? '&middot; ' + esc(i.assignee) : ''}
+                    ${(i.labels || []).map(l => '<span style="background:var(--surface);padding:1px 6px;border-radius:3px">' + esc(l) + '</span>').join(' ')}
+                  </div>
+                </div>
+              `).join('')
+            }
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- Log Drawer ---
+    let logEventSource = null;
+
+    function openLogs(agentId, identifier) {
+      document.getElementById('drawerTitle').textContent = 'Logs: ' + identifier;
+      document.getElementById('drawerBody').innerHTML = '<div style="color:var(--text-dim);font-size:13px">Connecting to log stream...</div>';
+      document.getElementById('drawerOverlay').classList.add('open');
+      document.getElementById('drawer').classList.add('open');
+
+      if (logEventSource) logEventSource.close();
+
+      logEventSource = new EventSource(API + '/api/v1/dashboard/agents/' + agentId + '/logs');
+      const body = document.getElementById('drawerBody');
+
+      logEventSource.onmessage = (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (data.event === 'agent_finished') {
+            body.innerHTML += '<div class="log-entry"><div class="log-event" style="color:var(--green)">Agent Finished</div></div>';
+            logEventSource.close();
+            return;
+          }
+          const time = data.timestamp ? new Date(data.timestamp * 1000).toLocaleTimeString() : '';
+          body.innerHTML += `<div class="log-entry">
+            <div class="log-time">${time}</div>
+            <div class="log-event">${esc(data.event || '')}</div>
+            <div class="log-msg">${esc(data.message || '')}</div>
+          </div>`;
+          body.scrollTop = body.scrollHeight;
+        } catch {}
+      };
+
+      logEventSource.onerror = () => {
+        body.innerHTML += '<div class="log-entry"><div class="log-msg" style="color:var(--red)">Connection lost</div></div>';
+        logEventSource.close();
+      };
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerOverlay').classList.remove('open');
+      document.getElementById('drawer').classList.remove('open');
+      if (logEventSource) { logEventSource.close(); logEventSource = null; }
+    }
+
+    // --- Modals ---
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('open');
+      const form = modal.querySelector('form');
+      if (form) form.reset();
+      const err = modal.querySelector('.form-error');
+      if (err) { err.textContent = ''; err.classList.remove('visible'); }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    async function openNewIssueModal() {
+      const projects = await fetchJSON('/api/v1/projects');
+      const select = document.querySelector('#issueForm select[name="project_id"]');
+      select.innerHTML = '<option value="">Select a project...</option>';
+      if (projects && projects.length > 0) {
+        projects.forEach(p => {
+          select.innerHTML += `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.slug)})</option>`;
+        });
+      }
+      openModal('issueModal');
+    }
+
+    async function postJSON(path, body) {
+      const res = await fetch(API + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }));
+        throw new Error(err.detail || JSON.stringify(err));
+      }
+      return await res.json();
+    }
+
+    async function submitProject(e) {
+      e.preventDefault();
+      const form = e.target;
+      const errDiv = document.getElementById('projectFormError');
+      errDiv.classList.remove('visible');
+
+      const data = {
+        name: form.querySelector('input[name="name"]').value.trim(),
+        slug: form.querySelector('input[name="slug"]').value.trim(),
+      };
+      const repoUrl = form.repo_url.value.trim();
+      const branch = form.default_branch.value.trim();
+      if (repoUrl) data.repo_url = repoUrl;
+      if (branch) data.default_branch = branch;
+
+      try {
+        await postJSON('/api/v1/projects', data);
+        closeModal('projectModal');
+        loadIssues();
+      } catch (err) {
+        errDiv.textContent = err.message;
+        errDiv.classList.add('visible');
+      }
+    }
+
+    async function submitIssue(e) {
+      e.preventDefault();
+      const form = e.target;
+      const errDiv = document.getElementById('issueFormError');
+      errDiv.classList.remove('visible');
+
+      const labelsRaw = form.labels.value.trim();
+      const labels = labelsRaw ? labelsRaw.split(',').map(l => l.trim()).filter(Boolean) : [];
+
+      const data = {
+        project_id: form.project_id.value,
+        title: form.title.value.trim(),
+        priority: parseInt(form.priority.value, 10),
+        labels: labels,
+      };
+      const desc = form.description.value.trim();
+      const assignee = form.assignee.value.trim();
+      if (desc) data.description = desc;
+      if (assignee) data.assignee = assignee;
+
+      try {
+        await postJSON('/api/v1/issues', data);
+        closeModal('issueModal');
+        loadIssues();
+      } catch (err) {
+        errDiv.textContent = err.message;
+        errDiv.classList.add('visible');
+      }
+    }
+
+    // --- Helpers ---
+    function setBadge(status, text) {
+      const badge = document.getElementById('statusBadge');
+      badge.className = 'status-badge ' + (status === 'running' ? 'running' : 'stopped');
+      badge.querySelector('span').textContent = text;
+    }
+
+    function formatNumber(n) {
+      if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
+      if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K';
+      return String(n);
+    }
+
+    function formatElapsed(seconds) {
+      if (seconds < 60) return Math.floor(seconds) + 's';
+      if (seconds < 3600) return Math.floor(seconds / 60) + 'm ' + Math.floor(seconds % 60) + 's';
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      return h + 'h ' + m + 'm';
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    // --- Auto-refresh ---
+    async function init() {
+      await refreshData();
+      pollInterval = setInterval(refreshData, 5000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
