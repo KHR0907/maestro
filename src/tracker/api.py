@@ -22,6 +22,7 @@ from src.tracker.schemas import (
     IssueUpdate,
     ProjectCreate,
     ProjectResponse,
+    ProjectUpdate,
 )
 
 router = APIRouter(prefix="/api/v1", tags=["tracker"])
@@ -57,6 +58,19 @@ async def get_project(slug: str, session: AsyncSession = Depends(get_session)):
     project = result.scalar_one_or_none()
     if not project:
         raise HTTPException(404, "Project not found")
+    return project
+
+
+@router.patch("/projects/{slug}", response_model=ProjectResponse)
+async def update_project(slug: str, data: ProjectUpdate, session: AsyncSession = Depends(get_session)):
+    result = await session.execute(select(Project).where(Project.slug == slug))
+    project = result.scalar_one_or_none()
+    if not project:
+        raise HTTPException(404, "Project not found")
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(project, field, value)
+    await session.commit()
+    await session.refresh(project)
     return project
 
 

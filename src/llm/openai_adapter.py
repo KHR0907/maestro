@@ -29,6 +29,14 @@ class OpenAIAdapter(LLMAdapter):
         self.max_tokens = max_tokens
         self._total_usage = TokenUsage()
 
+    def _use_max_completion_tokens(self) -> bool:
+        """Check if the model requires max_completion_tokens instead of max_tokens."""
+        model = self.model.lower()
+        # o1, o3, gpt-5+ series all require max_completion_tokens
+        if model.startswith(("o1", "o3", "gpt-5")):
+            return True
+        return False
+
     def _convert_messages(self, messages: list[Message]) -> list[dict]:
         """Convert internal messages to OpenAI format."""
         openai_messages = []
@@ -101,8 +109,13 @@ class OpenAIAdapter(LLMAdapter):
         kwargs: dict[str, Any] = {
             "model": self.model,
             "messages": openai_messages,
-            "max_tokens": self.max_tokens,
         }
+        # Newer models (e.g. gpt-5.4, o1, o3) require max_completion_tokens
+        # instead of max_tokens
+        if self._use_max_completion_tokens():
+            kwargs["max_completion_tokens"] = self.max_tokens
+        else:
+            kwargs["max_tokens"] = self.max_tokens
         if tools:
             kwargs["tools"] = self.format_tools(tools)
 
@@ -138,9 +151,12 @@ class OpenAIAdapter(LLMAdapter):
         kwargs: dict[str, Any] = {
             "model": self.model,
             "messages": openai_messages,
-            "max_tokens": self.max_tokens,
             "stream": True,
         }
+        if self._use_max_completion_tokens():
+            kwargs["max_completion_tokens"] = self.max_tokens
+        else:
+            kwargs["max_tokens"] = self.max_tokens
         if tools:
             kwargs["tools"] = self.format_tools(tools)
 

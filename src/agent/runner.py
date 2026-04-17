@@ -174,6 +174,13 @@ class AgentRunner:
                 issue_id, self.workpad.render(), author="agent"
             )
 
+            # Transition issue to human_review
+            try:
+                await self.tracker.update_issue(issue_id, status="human_review")
+                logger.info("Agent %s moved issue to human_review", identifier)
+            except Exception as e:
+                logger.warning("Failed to transition issue %s to human_review: %s", identifier, e)
+
             await self._emit(AgentEvent(
                 event="finished",
                 issue_id=issue_id,

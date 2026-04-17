@@ -48,12 +48,22 @@ class RetryEntry:
 
 
 @dataclass
+class FinishedEntry:
+    """Record of a finished agent for log history."""
+    issue_id: str
+    issue_identifier: str
+    events: list[dict[str, Any]] = field(default_factory=list)
+    finished_at: float = field(default_factory=time.time)
+
+
+@dataclass
 class OrchestratorState:
     """Runtime state snapshot for the dashboard."""
     running: dict[str, RunningEntry] = field(default_factory=dict)
     claimed: set[str] = field(default_factory=set)
     retry_attempts: dict[str, RetryEntry] = field(default_factory=dict)
     completed: set[str] = field(default_factory=set)
+    finished_logs: dict[str, FinishedEntry] = field(default_factory=dict)
     total_usage: TokenUsage = field(default_factory=TokenUsage)
     total_seconds_running: float = 0.0
     started_at: float = field(default_factory=time.time)
@@ -191,8 +201,25 @@ class Orchestrator:
             except Exception as e:
                 logger.warning("Failed to update issue status: %s", e)
 
-            # Ensure workspace
-            ws_info = await self.workspace_manager.ensure_workspace(identifier)
+            # Resolve project repo_url for workspace cloning
+            repo_url = None
+            default_branch = "main"
+            try:
+                project_id = issue.get("project_id")
+                if project_id:
+                    projects = await self.tracker.list_projects()
+                    for p in projects:
+                        if p.get("id") == project_id:
+                            repo_url = p.get("repo_url")
+                            default_branch = p.get("default_branch", "main")
+                            break
+            except Exception as e:
+                logger.warning("Failed to resolve project repo info: %s", e)
+
+            # Ensure workspace (auto-clones repo if repo_url exists)
+            ws_info = await self.workspace_manager.ensure_workspace(
+                identifier, repo_url=repo_url, default_branch=default_branch
+            )
 
             # Run before_run hook
             await self.workspace_manager.run_before_run_hook(ws_info.path)
@@ -332,6 +359,21 @@ class Orchestrator:
             entry.usage.input_tokens += event.usage.input_tokens
             entry.usage.output_tokens += event.usage.output_tokens
             entry.usage.total_tokens += event.usage.total_tokens
+
+        # Store event in finished_logs for history
+        log_entry = self.state.finished_logs.get(event.issue_id)
+        if not log_entry:
+            log_entry = FinishedEntry(
+                issue_id=event.issue_id,
+                issue_identifier=event.issue_identifier,
+            )
+            self.state.finished_logs[event.issue_id] = log_entry
+        log_entry.events.append({
+            "event": event.event,
+            "message": event.message,
+            "timestamp": event.timestamp,
+            "turn": entry.turn_count,
+        })
 
     def _schedule_retry(
         self, issue_id: str, identifier: str, error: str | None = None, attempt: int = 1

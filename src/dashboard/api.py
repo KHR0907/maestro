@@ -89,30 +89,52 @@ async def get_agent(agent_id: str) -> dict[str, Any]:
 
 @router.get("/agents/{agent_id}/logs")
 async def agent_logs_stream(agent_id: str):
-    """Stream agent events via SSE."""
+    """Stream agent events via SSE. Also serves historical logs for finished agents."""
     orch = _get_orchestrator()
-    if agent_id not in orch.state.running:
-        raise HTTPException(404, "Agent not found")
 
-    async def event_generator():
-        last_event_at = 0.0
-        while True:
-            entry = orch.state.running.get(agent_id)
-            if not entry:
-                yield f"data: {json.dumps({'event': 'agent_finished'})}\n\n"
-                break
+    # Check if agent is currently running
+    if agent_id in orch.state.running:
+        async def live_event_generator():
+            last_event_at = 0.0
+            while True:
+                entry = orch.state.running.get(agent_id)
+                if not entry:
+                    # Agent just finished — send any remaining history then close
+                    finished = orch.state.finished_logs.get(agent_id)
+                    if finished:
+                        for ev in finished.events:
+                            if ev["timestamp"] > last_event_at:
+                                yield f"data: {json.dumps(ev)}\n\n"
+                    yield f"data: {json.dumps({'event': 'agent_finished'})}\n\n"
+                    break
 
-            if entry.last_event_at and entry.last_event_at > last_event_at:
-                last_event_at = entry.last_event_at
-                yield f"data: {json.dumps({'event': entry.last_event, 'message': entry.last_message, 'turn': entry.turn_count, 'timestamp': entry.last_event_at})}\n\n"
+                if entry.last_event_at and entry.last_event_at > last_event_at:
+                    last_event_at = entry.last_event_at
+                    yield f"data: {json.dumps({'event': entry.last_event, 'message': entry.last_message, 'turn': entry.turn_count, 'timestamp': entry.last_event_at})}\n\n"
 
-            await asyncio.sleep(1)
+                await asyncio.sleep(1)
 
-    return StreamingResponse(
-        event_generator(),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "Connection": "keep-alive"},
-    )
+        return StreamingResponse(
+            live_event_generator(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "Connection": "keep-alive"},
+        )
+
+    # Check if agent has finished logs (historical)
+    finished = orch.state.finished_logs.get(agent_id)
+    if finished:
+        async def history_event_generator():
+            for ev in finished.events:
+                yield f"data: {json.dumps(ev)}\n\n"
+            yield f"data: {json.dumps({'event': 'agent_finished'})}\n\n"
+
+        return StreamingResponse(
+            history_event_generator(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "Connection": "keep-alive"},
+        )
+
+    raise HTTPException(404, "Agent not found")
 
 
 @router.get("/usage")

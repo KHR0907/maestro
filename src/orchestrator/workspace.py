@@ -37,8 +37,17 @@ class WorkspaceManager:
         self.hooks = hooks_config or {}
         self.hook_timeout_ms = hook_timeout_ms
 
-    async def ensure_workspace(self, issue_identifier: str) -> WorkspaceInfo:
-        """Create or reuse a workspace for an issue."""
+    async def ensure_workspace(
+        self,
+        issue_identifier: str,
+        repo_url: str | None = None,
+        default_branch: str = "main",
+    ) -> WorkspaceInfo:
+        """Create or reuse a workspace for an issue.
+
+        If repo_url is provided and the workspace is new, the repo is cloned
+        automatically and a feature branch is created.
+        """
         key = sanitize_workspace_key(issue_identifier)
         workspace_path = self.root / key
 
@@ -54,6 +63,14 @@ class WorkspaceManager:
 
         if created_now:
             logger.info("Created workspace: %s", workspace_path)
+
+            # Auto-clone repo if repo_url is provided
+            if repo_url:
+                try:
+                    await self._clone_repo(workspace_path, repo_url, default_branch, issue_identifier)
+                except Exception as e:
+                    logger.warning("Clone failed, continuing with empty workspace: %s", e)
+
             after_create = self.hooks.get("after_create")
             if after_create:
                 try:
@@ -65,6 +82,52 @@ class WorkspaceManager:
                     raise
 
         return WorkspaceInfo(path=workspace_path, key=key, created_now=created_now)
+
+    async def _clone_repo(
+        self,
+        workspace_path: Path,
+        repo_url: str,
+        default_branch: str,
+        issue_identifier: str,
+    ) -> None:
+        """Clone a repository into the workspace and create a feature branch."""
+        timeout_s = self.hook_timeout_ms / 1000.0
+        branch_name = f"agent/{sanitize_workspace_key(issue_identifier)}-fix"
+
+        # Clone into the workspace directory (clone into '.' since dir already exists)
+        clone_cmd = f"git clone --branch {default_branch} --single-branch {repo_url} ."
+        logger.info("Cloning %s (%s) into %s", repo_url, default_branch, workspace_path)
+
+        proc = await asyncio.create_subprocess_shell(
+            clone_cmd,
+            cwd=str(workspace_path),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout_s)
+            if proc.returncode != 0:
+                error_msg = stderr.decode(errors="replace") if stderr else "unknown error"
+                logger.error("Git clone failed: %s", error_msg)
+                raise RuntimeError(f"Git clone failed (exit {proc.returncode}): {error_msg}")
+            logger.info("Clone completed successfully")
+        except asyncio.TimeoutError:
+            proc.kill()
+            raise RuntimeError(f"Git clone timed out after {timeout_s}s")
+
+        # Create feature branch
+        branch_cmd = f"git checkout -b {branch_name}"
+        proc = await asyncio.create_subprocess_shell(
+            branch_cmd,
+            cwd=str(workspace_path),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            await asyncio.wait_for(proc.communicate(), timeout=30)
+            logger.info("Created branch: %s", branch_name)
+        except Exception as e:
+            logger.warning("Failed to create branch %s: %s", branch_name, e)
 
     async def run_before_run_hook(self, workspace_path: Path) -> None:
         """Run before_run hook if configured."""

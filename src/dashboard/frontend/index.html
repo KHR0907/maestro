@@ -3,544 +3,630 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Maestro Dashboard</title>
+  <title>Maestro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f1117;
-      --surface: #1a1d27;
-      --surface2: #232733;
-      --border: #2e3345;
-      --text: #e1e4ed;
-      --text-dim: #8b8fa3;
-      --accent: #6c5ce7;
-      --accent-light: #a29bfe;
-      --green: #00b894;
-      --yellow: #fdcb6e;
-      --red: #e17055;
-      --blue: #74b9ff;
-      --orange: #f39c12;
+      --bg: #0a0a0b;
+      --surface: #141416;
+      --surface2: #1c1c1f;
+      --surface-hover: #222225;
+      --border: rgba(255,255,255,0.06);
+      --border-strong: rgba(255,255,255,0.1);
+      --text: #eeeeee;
+      --text-secondary: #8a8a8e;
+      --text-tertiary: #5c5c63;
+      --accent: #5e6ad2;
+      --accent-hover: #6e7bef;
+      --green: #4dba87;
+      --green-bg: rgba(77,186,135,0.1);
+      --amber: #f0a030;
+      --amber-bg: rgba(240,160,48,0.1);
+      --red: #e5484d;
+      --red-bg: rgba(229,72,77,0.1);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59,130,246,0.1);
+      --violet: #8b5cf6;
+      --violet-bg: rgba(139,92,246,0.1);
+      --sidebar-w: 220px;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* --- Layout --- */
     .app {
       display: flex;
-      flex-direction: column;
       min-height: 100vh;
     }
 
-    header {
+    /* ─── Sidebar ─── */
+    .sidebar {
+      width: var(--sidebar-w);
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 32px;
+      border-right: 1px solid var(--border);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
     }
 
-    .logo {
+    .sidebar-brand {
+      padding: 16px 16px 12px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .logo-icon {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-light));
-      border-radius: 10px;
+    .sidebar-brand-icon {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, var(--accent), var(--violet));
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      font-weight: 700;
-      color: white;
-    }
-
-    .logo h1 {
-      font-size: 20px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: -0.3px;
+      color: #fff;
     }
 
-    .logo span {
-      font-size: 12px;
-      color: var(--text-dim);
-      margin-left: 8px;
+    .sidebar-brand h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
     }
 
-    .header-actions {
+    .sidebar-section {
+      padding: 8px 8px 4px;
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      padding: 4px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav {
+      padding: 4px 8px;
+    }
+
+    .sidebar-item {
       display: flex;
       align-items: center;
-      gap: 12px;
-    }
-
-    .status-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 20px;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
       font-size: 13px;
       font-weight: 500;
+      transition: all 0.1s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
     }
 
-    .status-badge.running {
-      background: rgba(0, 184, 148, 0.15);
-      color: var(--green);
+    .sidebar-item:hover {
+      background: var(--surface-hover);
+      color: var(--text);
     }
 
-    .status-badge.stopped {
-      background: rgba(225, 112, 85, 0.15);
-      color: var(--red);
+    .sidebar-item.active {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .sidebar-item svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0.6;
+    }
+
+    .sidebar-item.active svg { opacity: 1; }
+
+    .sidebar-badge {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      background: var(--surface2);
+      padding: 0 6px;
+      border-radius: 4px;
+      line-height: 18px;
+    }
+
+    .sidebar-status {
+      margin-top: auto;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-tertiary);
     }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: currentColor;
       animation: pulse 2s infinite;
     }
 
+    .status-dot.on { background: var(--green); }
+    .status-dot.off { background: var(--red); }
+
     @keyframes pulse {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
+      50% { opacity: 0.35; }
     }
 
-    .btn {
-      padding: 8px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface2);
-      color: var(--text);
+    /* ─── Main ─── */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 44px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
       font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .topbar-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border-strong);
+    }
+
+    .topbar-meta {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    /* ─── Buttons ─── */
+    .btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface2);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .btn:hover {
-      background: var(--border);
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.15);
     }
 
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: white;
+      color: #fff;
     }
 
     .btn-primary:hover {
-      background: var(--accent-light);
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
     }
 
-    main {
-      flex: 1;
-      padding: 24px 32px;
-      max-width: 1400px;
-      margin: 0 auto;
-      width: 100%;
+    .btn-sm {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-radius: 5px;
     }
 
-    /* --- Stats Grid --- */
-    .stats-grid {
+    .btn-green { border-color: rgba(77,186,135,0.3); color: var(--green); background: var(--green-bg); }
+    .btn-green:hover { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-amber { border-color: rgba(240,160,48,0.3); color: var(--amber); background: var(--amber-bg); }
+    .btn-amber:hover { background: var(--amber); color: #fff; border-color: var(--amber); }
+
+    /* ─── Stats ─── */
+    .stats-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 20px;
     }
 
     .stat-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      padding: 16px 18px;
     }
 
     .stat-label {
-      font-size: 12px;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-weight: 500;
+      margin-bottom: 4px;
     }
 
     .stat-value {
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -1px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
     }
 
     .stat-sub {
-      font-size: 13px;
-      color: var(--text-dim);
-      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
     }
 
     .stat-value.green { color: var(--green); }
-    .stat-value.yellow { color: var(--yellow); }
+    .stat-value.amber { color: var(--amber); }
     .stat-value.blue { color: var(--blue); }
-    .stat-value.accent { color: var(--accent-light); }
+    .stat-value.violet { color: var(--violet); }
 
-    /* --- Section --- */
-    .section {
-      margin-bottom: 24px;
-    }
+    /* ─── Section ─── */
+    .section { margin-bottom: 20px; }
 
     .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 8px;
     }
 
     .section-title {
-      font-size: 16px;
+      font-size: 12px;
       font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .section-count {
-      font-size: 13px;
-      color: var(--text-dim);
+      font-size: 11px;
+      color: var(--text-tertiary);
       background: var(--surface2);
-      padding: 2px 10px;
-      border-radius: 10px;
-      margin-left: 8px;
+      padding: 0 6px;
+      border-radius: 4px;
+      line-height: 18px;
     }
 
-    /* --- Agent Table --- */
+    /* ─── Table ─── */
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 8px;
       overflow: hidden;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
+    table { width: 100%; border-collapse: collapse; }
 
     th {
       text-align: left;
-      padding: 12px 16px;
-      font-size: 12px;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      background: var(--surface2);
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
       border-bottom: 1px solid var(--border);
+      background: var(--surface);
     }
 
     td {
-      padding: 14px 16px;
-      font-size: 14px;
+      padding: 8px 14px;
+      font-size: 13px;
       border-bottom: 1px solid var(--border);
-      vertical-align: middle;
     }
 
     tr:last-child td { border-bottom: none; }
-
-    tr:hover td {
-      background: rgba(108, 92, 231, 0.04);
-    }
+    tr:hover td { background: var(--surface-hover); }
 
     .issue-id {
       font-weight: 600;
-      color: var(--accent-light);
-      font-family: 'SF Mono', 'Fira Code', monospace;
-      font-size: 13px;
+      color: var(--accent);
+      font-size: 12px;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
-      border-radius: 6px;
-      font-size: 12px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 11px;
       font-weight: 500;
     }
 
-    .badge-running {
-      background: rgba(0, 184, 148, 0.15);
-      color: var(--green);
-    }
+    .badge-running { background: var(--green-bg); color: var(--green); }
+    .badge-retry { background: var(--amber-bg); color: var(--amber); }
+    .badge-completed { background: var(--blue-bg); color: var(--blue); }
+    .badge-failed { background: var(--red-bg); color: var(--red); }
 
-    .badge-retry {
-      background: rgba(253, 203, 110, 0.15);
-      color: var(--yellow);
-    }
-
-    .badge-completed {
-      background: rgba(116, 185, 255, 0.15);
-      color: var(--blue);
-    }
-
-    .badge-failed {
-      background: rgba(225, 112, 85, 0.15);
-      color: var(--red);
-    }
-
-    .token-count {
-      font-family: 'SF Mono', 'Fira Code', monospace;
-      font-size: 13px;
-      color: var(--text-dim);
-    }
-
-    .elapsed {
-      font-size: 13px;
-      color: var(--text-dim);
-    }
+    .mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; color: var(--text-tertiary); }
 
     .event-text {
-      font-size: 13px;
-      color: var(--text-dim);
-      max-width: 250px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      max-width: 220px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .turn-badge {
-      font-family: 'SF Mono', 'Fira Code', monospace;
-      font-size: 12px;
+      font-family: 'SF Mono', monospace;
+      font-size: 11px;
       background: var(--surface2);
-      padding: 2px 8px;
+      padding: 1px 6px;
       border-radius: 4px;
     }
 
-    /* --- Kanban (Issues) --- */
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-tertiary);
+    }
+
+    /* ─── Kanban ─── */
     .kanban {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
     }
 
     .kanban-col {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
     }
 
     .kanban-header {
-      padding: 12px 16px;
-      background: var(--surface2);
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
+      color: var(--text-secondary);
     }
 
     .kanban-count {
-      background: var(--border);
-      padding: 1px 8px;
-      border-radius: 10px;
-      font-size: 12px;
-      color: var(--text-dim);
+      font-size: 11px;
+      color: var(--text-tertiary);
+      background: var(--surface2);
+      padding: 0 6px;
+      border-radius: 4px;
+      line-height: 18px;
+      font-weight: 500;
     }
 
     .kanban-items {
-      padding: 8px;
-      min-height: 80px;
-      max-height: 400px;
+      padding: 6px;
+      min-height: 60px;
+      max-height: 420px;
       overflow-y: auto;
+      flex: 1;
     }
 
     .kanban-card {
       background: var(--surface2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 8px;
-      cursor: default;
-      transition: border-color 0.15s;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: all 0.1s;
     }
 
     .kanban-card:hover {
-      border-color: var(--accent);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
     }
 
     .kanban-card:last-child { margin-bottom: 0; }
 
     .kanban-card-id {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      color: var(--accent-light);
-      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: var(--accent);
     }
 
     .kanban-card-title {
       font-size: 13px;
-      margin-top: 4px;
+      margin-top: 3px;
       line-height: 1.4;
+      color: var(--text);
     }
 
     .kanban-card-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 6px;
       font-size: 11px;
-      color: var(--text-dim);
+      color: var(--text-tertiary);
     }
 
-    .priority-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-
+    .priority-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .priority-1 { background: var(--red); }
-    .priority-2 { background: var(--orange); }
-    .priority-3 { background: var(--yellow); }
-    .priority-4 { background: var(--blue); }
+    .priority-2 { background: var(--amber); }
+    .priority-3 { background: var(--blue); }
+    .priority-4 { background: var(--text-tertiary); }
 
-    /* --- LLM Usage --- */
+    .kanban-card-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    /* ─── Usage ─── */
     .usage-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
     }
 
     .usage-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 8px;
+      padding: 16px 18px;
     }
 
-    .usage-bar-wrap {
-      margin-top: 12px;
-    }
+    .usage-bar-wrap { margin-top: 12px; }
 
     .usage-bar-label {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-dim);
+      font-size: 11px;
+      color: var(--text-tertiary);
       margin-bottom: 6px;
     }
 
     .usage-bar {
-      height: 8px;
+      height: 4px;
       background: var(--surface2);
-      border-radius: 4px;
+      border-radius: 2px;
       overflow: hidden;
     }
 
     .usage-bar-fill {
       height: 100%;
-      border-radius: 4px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-light));
-      transition: width 0.5s ease;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--violet));
+      transition: width 0.6s ease;
     }
 
-    /* --- Empty state --- */
-    .empty-state {
-      text-align: center;
-      padding: 40px;
-      color: var(--text-dim);
-    }
-
-    .empty-state-icon {
-      font-size: 32px;
-      margin-bottom: 8px;
-    }
-
-    /* --- Modal --- */
+    /* ─── Modal ─── */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0,0,0,0.5);
       z-index: 200;
       align-items: center;
       justify-content: center;
     }
 
-    .modal-overlay.open {
-      display: flex;
-    }
+    .modal-overlay.open { display: flex; }
 
     .modal {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
       width: 480px;
       max-width: 90vw;
       max-height: 85vh;
       overflow-y: auto;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+      animation: modalIn 0.15s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .modal-header {
-      padding: 16px 20px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .modal-header h3 {
-      font-size: 15px;
-      font-weight: 600;
-    }
+    .modal-header h3 { font-size: 14px; font-weight: 600; }
 
     .modal-close {
       background: none;
       border: none;
-      color: var(--text-dim);
-      font-size: 20px;
+      color: var(--text-tertiary);
+      font-size: 18px;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      line-height: 1;
     }
 
-    .modal-close:hover {
-      background: var(--surface2);
-    }
+    .modal-close:hover { background: var(--surface-hover); color: var(--text); }
 
-    .modal-body {
-      padding: 20px;
-    }
+    .modal-body { padding: 18px; }
 
-    .form-group {
-      margin-bottom: 16px;
-    }
+    .form-group { margin-bottom: 14px; }
 
     .form-group label {
       display: block;
       font-size: 12px;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
     }
 
     .form-group input,
     .form-group textarea,
     .form-group select {
       width: 100%;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface2);
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 0.1s;
     }
 
     .form-group input:focus,
@@ -549,42 +635,26 @@
       border-color: var(--accent);
     }
 
-    .form-group textarea {
-      min-height: 80px;
-      resize: vertical;
-    }
-
-    .form-group .form-hint {
-      font-size: 11px;
-      color: var(--text-dim);
-      margin-top: 4px;
-    }
+    .form-group textarea { min-height: 72px; resize: vertical; }
+    .form-group .form-hint { font-size: 11px; color: var(--text-tertiary); margin-top: 3px; }
 
     .modal-footer {
-      padding: 12px 20px;
+      padding: 10px 18px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: flex-end;
       gap: 8px;
     }
 
-    .form-error {
-      color: var(--red);
-      font-size: 13px;
-      margin-bottom: 12px;
-      display: none;
-    }
+    .form-error { color: var(--red); font-size: 12px; margin-bottom: 10px; display: none; }
+    .form-error.visible { display: block; }
 
-    .form-error.visible {
-      display: block;
-    }
-
-    /* --- Log Drawer --- */
+    /* ─── Drawer ─── */
     .drawer-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0,0,0,0.4);
       z-index: 100;
     }
 
@@ -592,9 +662,7 @@
 
     .drawer {
       position: fixed;
-      right: 0;
-      top: 0;
-      bottom: 0;
+      right: 0; top: 0; bottom: 0;
       width: 520px;
       background: var(--surface);
       border-left: 1px solid var(--border);
@@ -602,353 +670,272 @@
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
-      transition: transform 0.25s ease;
+      transition: transform 0.2s ease;
+      box-shadow: -8px 0 32px rgba(0,0,0,0.3);
     }
 
     .drawer.open { transform: translateX(0); }
 
     .drawer-header {
-      padding: 16px 20px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .drawer-header h3 {
-      font-size: 15px;
-      font-weight: 600;
-    }
+    .drawer-header h3 { font-size: 13px; font-weight: 600; color: var(--text); }
 
     .drawer-close {
       background: none;
       border: none;
-      color: var(--text-dim);
-      font-size: 20px;
+      color: var(--text-tertiary);
+      font-size: 18px;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 2px 6px;
+      border-radius: 4px;
     }
 
-    .drawer-close:hover { background: var(--surface2); }
+    .drawer-close:hover { background: var(--surface-hover); color: var(--text); }
 
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 20px;
-    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 12px 18px; }
 
-    .log-entry {
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-
+    .log-entry { padding: 8px 0; border-bottom: 1px solid var(--border); }
     .log-entry:last-child { border-bottom: none; }
+    .log-time { font-family: monospace; font-size: 11px; color: var(--text-tertiary); }
+    .log-event { font-weight: 500; margin: 2px 0; }
+    .log-msg { color: var(--text-tertiary); font-size: 12px; }
 
-    .log-time {
-      font-family: 'SF Mono', 'Fira Code', monospace;
+    /* ─── Issue Detail ─── */
+    .issue-detail-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+    .issue-detail-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .meta-tag {
       font-size: 11px;
-      color: var(--text-dim);
-    }
-
-    .log-event {
       font-weight: 500;
-      margin: 2px 0;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--surface2);
+      color: var(--text-secondary);
+    }
+    .issue-detail-desc { font-size: 13px; line-height: 1.6; color: var(--text-secondary); white-space: pre-wrap; }
+    .issue-detail-actions { display: flex; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .kanban { grid-template-columns: repeat(2, 1fr); }
     }
 
-    .log-msg {
-      color: var(--text-dim);
-      font-size: 12px;
-    }
-
-    /* --- Tabs --- */
-    .tabs {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0;
-    }
-
-    .tab {
-      padding: 10px 20px;
-      font-size: 14px;
-      color: var(--text-dim);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: all 0.15s;
-      background: none;
-      border-top: none;
-      border-left: none;
-      border-right: none;
-    }
-
-    .tab:hover { color: var(--text); }
-    .tab.active {
-      color: var(--accent-light);
-      border-bottom-color: var(--accent);
-    }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* --- Responsive --- */
-    @media (max-width: 768px) {
-      header { padding: 12px 16px; }
-      main { padding: 16px; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 640px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .kanban { grid-template-columns: 1fr; }
+      .usage-grid { grid-template-columns: 1fr; }
       .drawer { width: 100%; }
     }
 
-    /* --- Scrollbar --- */
+    /* ─── Tab Panels ─── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ─── Scrollbar ─── */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
-      <div class="logo">
-        <div class="logo-icon">M</div>
-        <div>
-          <h1>Maestro <span>v0.1.0</span></h1>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">M</div>
+        <h1>Maestro</h1>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Workspace</div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-item active" data-tab="overview">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+          Overview
+        </button>
+        <button class="sidebar-item" data-tab="issues">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M6 8l1.5 1.5L10 6.5"/></svg>
+          Issues
+          <span id="sidebarIssueCount" class="sidebar-badge"></span>
+        </button>
+        <button class="sidebar-item" data-tab="agents">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M2 8h12"/><circle cx="8" cy="8" r="6"/></svg>
+          Agents
+        </button>
+        <button class="sidebar-item" data-tab="usage">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14V6l4-4 4 6 4-4v10"/></svg>
+          Usage
+        </button>
+      </nav>
+      <div class="sidebar-status">
+        <div id="statusDot" class="status-dot off"></div>
+        <span id="statusText">Connecting...</span>
+        <span id="uptime" style="margin-left:auto"></span>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <div class="topbar">
+        <span id="topbarTitle" class="topbar-title">Overview</span>
+        <div class="topbar-sep"></div>
+        <span id="topbarMeta" class="topbar-meta"></span>
+        <div class="topbar-right">
+          <button class="btn" onclick="refreshData()">Refresh</button>
         </div>
       </div>
-      <div class="header-actions">
-        <div id="statusBadge" class="status-badge stopped">
-          <div class="status-dot"></div>
-          <span>Connecting...</span>
-        </div>
-        <span id="uptime" style="font-size:13px;color:var(--text-dim)"></span>
-        <button class="btn btn-primary" onclick="refreshData()">Refresh</button>
-      </div>
-    </header>
 
-    <main>
-      <!-- Tabs -->
-      <div class="tabs">
-        <button class="tab active" data-tab="overview">Overview</button>
-        <button class="tab" data-tab="issues">Issues</button>
-        <button class="tab" data-tab="agents">Agents</button>
-        <button class="tab" data-tab="usage">Usage</button>
-      </div>
-
-      <!-- Overview Tab -->
-      <div id="tab-overview" class="tab-panel active">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">Active Agents</div>
-            <div id="statActive" class="stat-value green">-</div>
-            <div class="stat-sub">currently running</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Queued / Retrying</div>
-            <div id="statQueued" class="stat-value yellow">-</div>
-            <div class="stat-sub">waiting for retry</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Completed Today</div>
-            <div id="statCompleted" class="stat-value blue">-</div>
-            <div class="stat-sub">issues processed</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Est. Cost</div>
-            <div id="statCost" class="stat-value accent">-</div>
-            <div class="stat-sub">tokens: <span id="statTokens">-</span></div>
-          </div>
-        </div>
-
-        <!-- Running Agents Table -->
-        <div class="section">
-          <div class="section-header">
-            <div style="display:flex;align-items:center">
-              <span class="section-title">Running Agents</span>
-              <span id="agentCount" class="section-count">0</span>
+      <div class="content">
+        <!-- Overview -->
+        <div id="tab-overview" class="tab-panel active">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Active Agents</div>
+              <div id="statActive" class="stat-value green">-</div>
+              <div class="stat-sub">currently running</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Queued / Retrying</div>
+              <div id="statQueued" class="stat-value amber">-</div>
+              <div class="stat-sub">waiting for retry</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Completed Today</div>
+              <div id="statCompleted" class="stat-value blue">-</div>
+              <div class="stat-sub">issues processed</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Est. Cost</div>
+              <div id="statCost" class="stat-value violet">-</div>
+              <div class="stat-sub">tokens: <span id="statTokens">-</span></div>
             </div>
           </div>
+
+          <div class="section">
+            <div class="section-header">
+              <span class="section-title">Running Agents <span id="agentCount" class="section-count">0</span></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Issue</th><th>State</th><th>Turns</th><th>Tokens</th><th>Elapsed</th><th>Last Event</th><th></th></tr></thead>
+                <tbody id="agentTableBody"><tr><td colspan="7" class="empty-state">No active agents</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <span class="section-title">Retry Queue <span id="retryCount" class="section-count">0</span></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Issue</th><th>Attempt</th><th>Retry At</th><th>Error</th></tr></thead>
+                <tbody id="retryTableBody"><tr><td colspan="4" class="empty-state">No retries queued</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issues -->
+        <div id="tab-issues" class="tab-panel">
+          <div class="section">
+            <div class="section-header">
+              <span class="section-title">Issue Board</span>
+              <div style="display:flex;gap:6px">
+                <button class="btn" onclick="openModal('projectModal')">+ Project</button>
+                <button class="btn btn-primary" onclick="openNewIssueModal()">+ Issue</button>
+              </div>
+            </div>
+          </div>
+          <div class="kanban" id="kanbanBoard"></div>
+        </div>
+
+        <!-- Agents -->
+        <div id="tab-agents" class="tab-panel">
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Issue</th>
-                  <th>State</th>
-                  <th>Turns</th>
-                  <th>Tokens</th>
-                  <th>Elapsed</th>
-                  <th>Last Event</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="agentTableBody">
-                <tr><td colspan="7" class="empty-state">No active agents</td></tr>
-              </tbody>
+              <thead><tr><th>Issue</th><th>Status</th><th>Workspace</th><th>Turns</th><th>Input Tok</th><th>Output Tok</th><th>Started</th><th></th></tr></thead>
+              <tbody id="agentsDetailBody"><tr><td colspan="8" class="empty-state">No agent data</td></tr></tbody>
             </table>
           </div>
         </div>
 
-        <!-- Retry Queue -->
-        <div class="section">
-          <div class="section-header">
-            <div style="display:flex;align-items:center">
-              <span class="section-title">Retry Queue</span>
-              <span id="retryCount" class="section-count">0</span>
+        <!-- Usage -->
+        <div id="tab-usage" class="tab-panel">
+          <div class="stats-row" style="margin-bottom:16px">
+            <div class="stat-card">
+              <div class="stat-label">Total Input Tokens</div>
+              <div id="usageInput" class="stat-value blue">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Output Tokens</div>
+              <div id="usageOutput" class="stat-value violet">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Cost (Est.)</div>
+              <div id="usageCost" class="stat-value green">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Runtime</div>
+              <div id="usageRuntime" class="stat-value amber">-</div>
             </div>
           </div>
-          <div id="retryTable" class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Issue</th>
-                  <th>Attempt</th>
-                  <th>Retry At</th>
-                  <th>Error</th>
-                </tr>
-              </thead>
-              <tbody id="retryTableBody">
-                <tr><td colspan="4" class="empty-state">No retries queued</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Issues Tab -->
-      <div id="tab-issues" class="tab-panel">
-        <div class="section">
-          <div class="section-header">
-            <div style="display:flex;align-items:center">
-              <span class="section-title">Issue Board</span>
-            </div>
-            <div style="display:flex;gap:8px">
-              <button class="btn" onclick="openModal('projectModal')">+ New Project</button>
-              <button class="btn btn-primary" onclick="openNewIssueModal()">+ New Issue</button>
-            </div>
-          </div>
-        </div>
-        <div class="kanban" id="kanbanBoard">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-
-      <!-- Agents Tab (detailed) -->
-      <div id="tab-agents" class="tab-panel">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Issue</th>
-                <th>Status</th>
-                <th>Workspace</th>
-                <th>Turns</th>
-                <th>Input Tokens</th>
-                <th>Output Tokens</th>
-                <th>Started</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="agentsDetailBody">
-              <tr><td colspan="8" class="empty-state">No agent data</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Usage Tab -->
-      <div id="tab-usage" class="tab-panel">
-        <div class="stats-grid" style="margin-bottom:24px">
-          <div class="stat-card">
-            <div class="stat-label">Total Input Tokens</div>
-            <div id="usageInput" class="stat-value blue">-</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Total Output Tokens</div>
-            <div id="usageOutput" class="stat-value accent">-</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Total Cost (Est.)</div>
-            <div id="usageCost" class="stat-value green">-</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Runtime</div>
-            <div id="usageRuntime" class="stat-value yellow">-</div>
-          </div>
-        </div>
-        <div class="usage-grid">
-          <div class="usage-card">
-            <div class="stat-label">Primary LLM</div>
-            <div id="usagePrimary" style="font-size:18px;font-weight:600;margin-top:4px">-</div>
-            <div class="usage-bar-wrap">
-              <div class="usage-bar-label">
-                <span>Input</span>
-                <span id="usageInputPct">-</span>
+          <div class="usage-grid">
+            <div class="usage-card">
+              <div class="stat-label">Primary LLM</div>
+              <div id="usagePrimary" style="font-size:15px;font-weight:600;margin-top:4px">-</div>
+              <div class="usage-bar-wrap">
+                <div class="usage-bar-label"><span>Input</span><span id="usageInputPct">-</span></div>
+                <div class="usage-bar"><div id="usageInputBar" class="usage-bar-fill" style="width:0%"></div></div>
               </div>
-              <div class="usage-bar"><div id="usageInputBar" class="usage-bar-fill" style="width:0%"></div></div>
-            </div>
-            <div class="usage-bar-wrap" style="margin-top:8px">
-              <div class="usage-bar-label">
-                <span>Output</span>
-                <span id="usageOutputPct">-</span>
+              <div class="usage-bar-wrap" style="margin-top:8px">
+                <div class="usage-bar-label"><span>Output</span><span id="usageOutputPct">-</span></div>
+                <div class="usage-bar"><div id="usageOutputBar" class="usage-bar-fill" style="width:0%"></div></div>
               </div>
-              <div class="usage-bar"><div id="usageOutputBar" class="usage-bar-fill" style="width:0%"></div></div>
             </div>
-          </div>
-          <div class="usage-card">
-            <div class="stat-label">Fallback LLM</div>
-            <div id="usageFallback" style="font-size:18px;font-weight:600;margin-top:4px">-</div>
-            <div style="margin-top:12px;font-size:13px;color:var(--text-dim)">
-              Fallback is used when the primary LLM fails due to rate limits, timeouts, or server errors.
+            <div class="usage-card">
+              <div class="stat-label">Fallback LLM</div>
+              <div id="usageFallback" style="font-size:15px;font-weight:600;margin-top:4px">-</div>
+              <div style="margin-top:10px;font-size:12px;color:var(--text-tertiary);line-height:1.5">Fallback is used when the primary LLM fails due to rate limits, timeouts, or server errors.</div>
             </div>
           </div>
         </div>
       </div>
-    </main>
+    </div>
   </div>
 
-  <!-- Log Drawer -->
+  <!-- Drawer -->
   <div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
   <div id="drawer" class="drawer">
     <div class="drawer-header">
       <h3 id="drawerTitle">Agent Logs</h3>
       <button class="drawer-close" onclick="closeDrawer()">&times;</button>
     </div>
-    <div class="drawer-body" id="drawerBody">
-    </div>
+    <div class="drawer-body" id="drawerBody"></div>
   </div>
 
   <!-- Project Modal -->
   <div id="projectModal" class="modal-overlay" onclick="if(event.target===this)closeModal('projectModal')">
     <div class="modal">
-      <div class="modal-header">
-        <h3>New Project</h3>
-        <button class="modal-close" onclick="closeModal('projectModal')">&times;</button>
-      </div>
+      <div class="modal-header"><h3>New Project</h3><button class="modal-close" onclick="closeModal('projectModal')">&times;</button></div>
       <form id="projectForm" onsubmit="submitProject(event)">
         <div class="modal-body">
           <div id="projectFormError" class="form-error"></div>
-          <div class="form-group">
-            <label>Project Name *</label>
-            <input type="text" name="name" required maxlength="255" placeholder="My Awesome Project">
-          </div>
-          <div class="form-group">
-            <label>Slug *</label>
-            <input type="text" name="slug" required maxlength="100" pattern="^[a-z0-9-]+$" placeholder="my-awesome-project">
-            <div class="form-hint">Lowercase letters, numbers, and hyphens only</div>
-          </div>
-          <div class="form-group">
-            <label>Repository URL</label>
-            <input type="text" name="repo_url" placeholder="https://github.com/org/repo">
-          </div>
-          <div class="form-group">
-            <label>Default Branch</label>
-            <input type="text" name="default_branch" value="main" placeholder="main">
-          </div>
+          <div class="form-group"><label>Project Name *</label><input type="text" name="name" required maxlength="255" placeholder="My Project"></div>
+          <div class="form-group"><label>Slug *</label><input type="text" name="slug" required maxlength="100" pattern="^[a-z0-9-]+$" placeholder="my-project"><div class="form-hint">Lowercase letters, numbers, hyphens</div></div>
+          <div class="form-group"><label>Repository URL</label><input type="text" name="repo_url" placeholder="https://github.com/org/repo"></div>
+          <div class="form-group"><label>Default Branch</label><input type="text" name="default_branch" value="main"></div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn" onclick="closeModal('projectModal')">Cancel</button>
-          <button type="submit" class="btn btn-primary">Create Project</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn" onclick="closeModal('projectModal')">Cancel</button><button type="submit" class="btn btn-primary">Create</button></div>
       </form>
     </div>
   </div>
@@ -956,52 +943,35 @@
   <!-- Issue Modal -->
   <div id="issueModal" class="modal-overlay" onclick="if(event.target===this)closeModal('issueModal')">
     <div class="modal">
-      <div class="modal-header">
-        <h3>New Issue</h3>
-        <button class="modal-close" onclick="closeModal('issueModal')">&times;</button>
-      </div>
+      <div class="modal-header"><h3>New Issue</h3><button class="modal-close" onclick="closeModal('issueModal')">&times;</button></div>
       <form id="issueForm" onsubmit="submitIssue(event)">
         <div class="modal-body">
           <div id="issueFormError" class="form-error"></div>
-          <div class="form-group">
-            <label>Project *</label>
-            <select name="project_id" required>
-              <option value="">Select a project...</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Title *</label>
-            <input type="text" name="title" required maxlength="500" placeholder="Issue title">
-          </div>
-          <div class="form-group">
-            <label>Description</label>
-            <textarea name="description" placeholder="Describe the issue..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Priority</label>
-            <select name="priority">
-              <option value="1">P1 - Urgent</option>
-              <option value="2">P2 - High</option>
-              <option value="3" selected>P3 - Medium</option>
-              <option value="4">P4 - Low</option>
-              <option value="0">P0 - None</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Assignee</label>
-            <input type="text" name="assignee" placeholder="username (optional)">
-          </div>
-          <div class="form-group">
-            <label>Labels</label>
-            <input type="text" name="labels" placeholder="bug, frontend (comma-separated)">
-            <div class="form-hint">Comma-separated list</div>
-          </div>
+          <div class="form-group"><label>Project *</label><select name="project_id" required><option value="">Select project...</option></select></div>
+          <div class="form-group"><label>Title *</label><input type="text" name="title" required maxlength="500" placeholder="Issue title"></div>
+          <div class="form-group"><label>Description</label><textarea name="description" placeholder="Describe the issue..."></textarea></div>
+          <div class="form-group"><label>Priority</label><select name="priority"><option value="1">P1 — Urgent</option><option value="2">P2 — High</option><option value="3" selected>P3 — Medium</option><option value="4">P4 — Low</option><option value="0">P0 — None</option></select></div>
+          <div class="form-group"><label>Assignee</label><input type="text" name="assignee" placeholder="username"></div>
+          <div class="form-group"><label>Labels</label><input type="text" name="labels" placeholder="bug, frontend"><div class="form-hint">Comma-separated</div></div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn" onclick="closeModal('issueModal')">Cancel</button>
-          <button type="submit" class="btn btn-primary">Create Issue</button>
-        </div>
+        <div class="modal-footer"><button type="button" class="btn" onclick="closeModal('issueModal')">Cancel</button><button type="submit" class="btn btn-primary">Create</button></div>
       </form>
+    </div>
+  </div>
+
+  <!-- Issue Detail Modal -->
+  <div id="issueDetailModal" class="modal-overlay" onclick="if(event.target===this)closeModal('issueDetailModal')">
+    <div class="modal" style="width:520px">
+      <div class="modal-header"><h3 id="issueDetailId">Issue</h3><button class="modal-close" onclick="closeModal('issueDetailModal')">&times;</button></div>
+      <div class="modal-body">
+        <div id="issueDetailTitle" class="issue-detail-title"></div>
+        <div id="issueDetailMeta" class="issue-detail-meta"></div>
+        <div id="issueDetailDesc" class="issue-detail-desc"></div>
+        <div id="issueDetailActions" class="issue-detail-actions" style="display:none">
+          <button class="btn btn-green" id="issueDetailApprove">Approve</button>
+          <button class="btn btn-amber" id="issueDetailRework">Rework</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1009,74 +979,73 @@
     const API = window.location.origin;
     let pollInterval = null;
 
-    // --- Tabs ---
-    document.querySelectorAll('.tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    // ─── Sidebar Navigation ───
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
-        if (tab.dataset.tab === 'issues') loadIssues();
+        item.classList.add('active');
+        const tab = item.dataset.tab;
+        document.getElementById('tab-' + tab).classList.add('active');
+        document.getElementById('topbarTitle').textContent = item.textContent.trim().replace(/\d+$/, '').trim();
+        if (tab === 'issues') loadIssues();
       });
     });
 
-    // --- Escape key closes modals ---
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         closeModal('projectModal');
         closeModal('issueModal');
+        closeModal('issueDetailModal');
       }
     });
 
-    // --- Data Fetching ---
+    // ─── Fetch ───
     async function fetchJSON(path) {
       try {
         const res = await fetch(API + path);
         if (!res.ok) throw new Error(res.status);
         return await res.json();
-      } catch (e) {
-        console.warn('Fetch failed:', path, e);
-        return null;
-      }
+      } catch (e) { console.warn('Fetch:', path, e); return null; }
     }
 
-    async function refreshData() {
-      await Promise.all([loadState(), loadAgents()]);
-    }
+    async function refreshData() { await Promise.all([loadState(), loadAgents()]); }
 
     async function loadState() {
       const data = await fetchJSON('/api/v1/dashboard/state');
       if (!data) {
-        setBadge('stopped', 'Disconnected');
+        document.getElementById('statusDot').className = 'status-dot off';
+        document.getElementById('statusText').textContent = 'Disconnected';
         return;
       }
 
-      setBadge(data.status, data.status === 'running' ? 'Running' : 'Stopped');
+      const running = data.status === 'running';
+      document.getElementById('statusDot').className = 'status-dot ' + (running ? 'on' : 'off');
+      document.getElementById('statusText').textContent = running ? 'Online' : 'Offline';
       document.getElementById('uptime').textContent = data.uptime || '';
+      document.getElementById('topbarMeta').textContent = data.uptime ? 'Uptime ' + data.uptime : '';
       document.getElementById('statActive').textContent = data.agents?.active ?? 0;
       document.getElementById('statQueued').textContent = data.agents?.queued ?? 0;
       document.getElementById('statCompleted').textContent = data.agents?.completed_today ?? 0;
 
       const cost = data.llm?.tokens_today?.estimated_cost_usd ?? 0;
       document.getElementById('statCost').textContent = '$' + cost.toFixed(2);
+      const totalTok = (data.llm?.tokens_today?.input ?? 0) + (data.llm?.tokens_today?.output ?? 0);
+      document.getElementById('statTokens').textContent = fmt(totalTok);
 
-      const totalTokens = (data.llm?.tokens_today?.input ?? 0) + (data.llm?.tokens_today?.output ?? 0);
-      document.getElementById('statTokens').textContent = formatNumber(totalTokens);
-
-      // Usage tab
-      document.getElementById('usageInput').textContent = formatNumber(data.llm?.tokens_today?.input ?? 0);
-      document.getElementById('usageOutput').textContent = formatNumber(data.llm?.tokens_today?.output ?? 0);
+      document.getElementById('usageInput').textContent = fmt(data.llm?.tokens_today?.input ?? 0);
+      document.getElementById('usageOutput').textContent = fmt(data.llm?.tokens_today?.output ?? 0);
       document.getElementById('usageCost').textContent = '$' + cost.toFixed(4);
       document.getElementById('usagePrimary').textContent = data.llm?.primary ?? '-';
-      document.getElementById('usageFallback').textContent = data.llm?.fallback ?? 'None configured';
+      document.getElementById('usageFallback').textContent = data.llm?.fallback ?? 'None';
 
-      const inputTok = data.llm?.tokens_today?.input ?? 0;
-      const outputTok = data.llm?.tokens_today?.output ?? 0;
-      const maxTok = Math.max(inputTok, outputTok, 1);
-      document.getElementById('usageInputBar').style.width = (inputTok / maxTok * 100) + '%';
-      document.getElementById('usageOutputBar').style.width = (outputTok / maxTok * 100) + '%';
-      document.getElementById('usageInputPct').textContent = formatNumber(inputTok) + ' tokens';
-      document.getElementById('usageOutputPct').textContent = formatNumber(outputTok) + ' tokens';
+      const inp = data.llm?.tokens_today?.input ?? 0;
+      const out = data.llm?.tokens_today?.output ?? 0;
+      const mx = Math.max(inp, out, 1);
+      document.getElementById('usageInputBar').style.width = (inp / mx * 100) + '%';
+      document.getElementById('usageOutputBar').style.width = (out / mx * 100) + '%';
+      document.getElementById('usageInputPct').textContent = fmt(inp) + ' tok';
+      document.getElementById('usageOutputPct').textContent = fmt(out) + ' tok';
     }
 
     async function loadAgents() {
@@ -1085,269 +1054,173 @@
 
       document.getElementById('agentCount').textContent = agents.length;
       const tbody = document.getElementById('agentTableBody');
-
-      if (agents.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">&#x1F916;</div>No active agents</td></tr>';
+      if (!agents.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No active agents</td></tr>';
         return;
       }
-
       tbody.innerHTML = agents.map(a => {
-        const elapsed = a.started_at ? formatElapsed(Date.now()/1000 - a.started_at) : '-';
+        const el = a.started_at ? fmtElapsed(Date.now()/1000 - a.started_at) : '-';
         return `<tr>
           <td><span class="issue-id">${esc(a.issue_identifier)}</span></td>
           <td><span class="badge badge-running">${esc(a.state || 'running')}</span></td>
           <td><span class="turn-badge">${a.turn_count || 0}</span></td>
-          <td class="token-count">${formatNumber(a.tokens?.total_tokens ?? 0)}</td>
-          <td class="elapsed">${elapsed}</td>
+          <td class="mono">${fmt(a.tokens?.total_tokens ?? 0)}</td>
+          <td class="mono">${el}</td>
           <td class="event-text">${esc(a.last_message || '-')}</td>
-          <td><button class="btn" onclick="openLogs('${esc(a.issue_id)}','${esc(a.issue_identifier)}')">Logs</button></td>
+          <td><button class="btn btn-sm" onclick="openLogs('${esc(a.issue_id)}','${esc(a.issue_identifier)}')">Logs</button></td>
         </tr>`;
       }).join('');
 
-      // Also update detailed agents tab
-      const detailBody = document.getElementById('agentsDetailBody');
-      detailBody.innerHTML = agents.map(a => {
-        const started = a.started_at ? new Date(a.started_at * 1000).toLocaleTimeString() : '-';
+      const db = document.getElementById('agentsDetailBody');
+      db.innerHTML = agents.map(a => {
+        const st = a.started_at ? new Date(a.started_at * 1000).toLocaleTimeString() : '-';
         return `<tr>
           <td><span class="issue-id">${esc(a.issue_identifier)}</span></td>
           <td><span class="badge badge-running">running</span></td>
-          <td style="font-size:12px;font-family:monospace;color:var(--text-dim)">-</td>
-          <td>${a.turn_count || 0}</td>
-          <td class="token-count">${formatNumber(a.tokens?.input_tokens ?? 0)}</td>
-          <td class="token-count">${formatNumber(a.tokens?.output_tokens ?? 0)}</td>
-          <td class="elapsed">${started}</td>
-          <td><button class="btn" onclick="openLogs('${esc(a.issue_id)}','${esc(a.issue_identifier)}')">Logs</button></td>
+          <td class="mono">-</td><td>${a.turn_count || 0}</td>
+          <td class="mono">${fmt(a.tokens?.input_tokens ?? 0)}</td>
+          <td class="mono">${fmt(a.tokens?.output_tokens ?? 0)}</td>
+          <td class="mono">${st}</td>
+          <td><button class="btn btn-sm" onclick="openLogs('${esc(a.issue_id)}','${esc(a.issue_identifier)}')">Logs</button></td>
         </tr>`;
       }).join('');
-
-      // Load retry queue
-      const state = await fetchJSON('/api/v1/dashboard/state');
-      // Not available separately, but we use the state endpoint
     }
 
     async function loadIssues() {
       const projects = await fetchJSON('/api/v1/projects');
-      if (!projects || projects.length === 0) {
-        document.getElementById('kanbanBoard').innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F4CB;</div>No projects. Create one via the API.</div>';
+      if (!projects || !projects.length) {
+        document.getElementById('kanbanBoard').innerHTML = '<div class="empty-state">No projects yet.</div>';
         return;
       }
-
-      const columns = {
-        todo: { label: 'Todo', items: [] },
-        in_progress: { label: 'In Progress', items: [] },
-        human_review: { label: 'Human Review', items: [] },
-        done: { label: 'Done', items: [] },
-      };
-
-      for (const proj of projects) {
-        const issues = await fetchJSON(`/api/v1/projects/${proj.slug}/issues`);
-        if (issues) {
-          issues.forEach(i => {
-            const col = columns[i.status] || columns.todo;
-            col.items.push({ ...i, project_slug: proj.slug });
-          });
-        }
+      const cols = { todo:{l:'Todo',items:[]}, in_progress:{l:'In Progress',items:[]}, human_review:{l:'Review',items:[]}, done:{l:'Done',items:[]} };
+      for (const p of projects) {
+        const issues = await fetchJSON('/api/v1/projects/' + p.slug + '/issues');
+        if (issues) issues.forEach(i => { const c = cols[i.status] || cols.todo; c.items.push({...i, project_slug: p.slug}); });
       }
 
-      const board = document.getElementById('kanbanBoard');
-      board.innerHTML = Object.entries(columns).map(([key, col]) => `
+      const total = Object.values(cols).reduce((s,c) => s + c.items.length, 0);
+      const el = document.getElementById('sidebarIssueCount');
+      if (el) el.textContent = total || '';
+
+      document.getElementById('kanbanBoard').innerHTML = Object.entries(cols).map(([k, c]) => `
         <div class="kanban-col">
-          <div class="kanban-header">
-            <span>${col.label}</span>
-            <span class="kanban-count">${col.items.length}</span>
-          </div>
+          <div class="kanban-header"><span>${c.l}</span><span class="kanban-count">${c.items.length}</span></div>
           <div class="kanban-items">
-            ${col.items.length === 0
-              ? '<div style="text-align:center;padding:20px;color:var(--text-dim);font-size:13px">Empty</div>'
-              : col.items.map(i => `
-                <div class="kanban-card">
+            ${!c.items.length ? '<div style="text-align:center;padding:20px;color:var(--text-tertiary);font-size:12px">No issues</div>'
+              : c.items.map(i => `
+                <div class="kanban-card" onclick="openIssueDetail('${esc(i.id)}','${esc(i.identifier)}',\`${esc(i.title).replace(/`/g,'')}\`,\`${esc(i.description||'').replace(/`/g,'')}\`,'${esc(i.status)}',${i.priority},'${esc(i.assignee||'')}','${esc((i.labels||[]).join(','))}')">
                   <div class="kanban-card-id">${esc(i.identifier)}</div>
                   <div class="kanban-card-title">${esc(i.title)}</div>
                   <div class="kanban-card-meta">
-                    <span class="priority-dot priority-${i.priority}"></span>
-                    P${i.priority}
-                    ${i.assignee ? '&middot; ' + esc(i.assignee) : ''}
-                    ${(i.labels || []).map(l => '<span style="background:var(--surface);padding:1px 6px;border-radius:3px">' + esc(l) + '</span>').join(' ')}
+                    <span class="priority-dot priority-${i.priority}"></span>P${i.priority}
+                    ${i.assignee ? '&middot; '+esc(i.assignee) : ''}
+                    ${(i.labels||[]).map(l=>'<span class="meta-tag">'+esc(l)+'</span>').join('')}
                   </div>
-                </div>
-              `).join('')
-            }
+                  ${i.status==='human_review'?`<div class="kanban-card-actions" onclick="event.stopPropagation()">
+                    <button class="btn btn-sm btn-green" onclick="updateIssueStatus('${esc(i.id)}','done')">Approve</button>
+                    <button class="btn btn-sm btn-amber" onclick="updateIssueStatus('${esc(i.id)}','rework')">Rework</button>
+                  </div>`:''}
+                </div>`).join('')}
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
-    // --- Log Drawer ---
-    let logEventSource = null;
-
-    function openLogs(agentId, identifier) {
-      document.getElementById('drawerTitle').textContent = 'Logs: ' + identifier;
-      document.getElementById('drawerBody').innerHTML = '<div style="color:var(--text-dim);font-size:13px">Connecting to log stream...</div>';
+    // ─── Log Drawer ───
+    let logES = null;
+    function openLogs(id, ident) {
+      document.getElementById('drawerTitle').textContent = ident;
+      document.getElementById('drawerBody').innerHTML = '<div style="color:var(--text-tertiary)">Connecting...</div>';
       document.getElementById('drawerOverlay').classList.add('open');
       document.getElementById('drawer').classList.add('open');
-
-      if (logEventSource) logEventSource.close();
-
-      logEventSource = new EventSource(API + '/api/v1/dashboard/agents/' + agentId + '/logs');
+      if (logES) logES.close();
+      logES = new EventSource(API + '/api/v1/dashboard/agents/' + id + '/logs');
       const body = document.getElementById('drawerBody');
-
-      logEventSource.onmessage = (e) => {
+      logES.onmessage = e => {
         try {
-          const data = JSON.parse(e.data);
-          if (data.event === 'agent_finished') {
-            body.innerHTML += '<div class="log-entry"><div class="log-event" style="color:var(--green)">Agent Finished</div></div>';
-            logEventSource.close();
-            return;
-          }
-          const time = data.timestamp ? new Date(data.timestamp * 1000).toLocaleTimeString() : '';
-          body.innerHTML += `<div class="log-entry">
-            <div class="log-time">${time}</div>
-            <div class="log-event">${esc(data.event || '')}</div>
-            <div class="log-msg">${esc(data.message || '')}</div>
-          </div>`;
+          const d = JSON.parse(e.data);
+          if (d.event === 'agent_finished') { body.innerHTML += '<div class="log-entry"><div class="log-event" style="color:var(--green)">Finished</div></div>'; logES.close(); return; }
+          const t = d.timestamp ? new Date(d.timestamp*1000).toLocaleTimeString() : '';
+          body.innerHTML += `<div class="log-entry"><div class="log-time">${t}</div><div class="log-event">${esc(d.event||'')}</div><div class="log-msg">${esc(d.message||'')}</div></div>`;
           body.scrollTop = body.scrollHeight;
         } catch {}
       };
-
-      logEventSource.onerror = () => {
-        body.innerHTML += '<div class="log-entry"><div class="log-msg" style="color:var(--red)">Connection lost</div></div>';
-        logEventSource.close();
-      };
+      logES.onerror = () => { body.innerHTML += '<div class="log-entry"><div class="log-msg" style="color:var(--red)">Connection lost</div></div>'; logES.close(); };
     }
-
     function closeDrawer() {
       document.getElementById('drawerOverlay').classList.remove('open');
       document.getElementById('drawer').classList.remove('open');
-      if (logEventSource) { logEventSource.close(); logEventSource = null; }
+      if (logES) { logES.close(); logES = null; }
     }
 
-    // --- Modals ---
-    function openModal(id) {
-      const modal = document.getElementById(id);
-      modal.classList.add('open');
-      const form = modal.querySelector('form');
-      if (form) form.reset();
-      const err = modal.querySelector('.form-error');
-      if (err) { err.textContent = ''; err.classList.remove('visible'); }
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    // ─── Modals ───
+    function openModal(id) { const m = document.getElementById(id); m.classList.add('open'); const f = m.querySelector('form'); if (f) f.reset(); const e = m.querySelector('.form-error'); if (e) { e.textContent=''; e.classList.remove('visible'); } }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     async function openNewIssueModal() {
       const projects = await fetchJSON('/api/v1/projects');
-      const select = document.querySelector('#issueForm select[name="project_id"]');
-      select.innerHTML = '<option value="">Select a project...</option>';
-      if (projects && projects.length > 0) {
-        projects.forEach(p => {
-          select.innerHTML += `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.slug)})</option>`;
-        });
-      }
+      const sel = document.querySelector('#issueForm select[name="project_id"]');
+      sel.innerHTML = '<option value="">Select project...</option>';
+      if (projects) projects.forEach(p => { sel.innerHTML += `<option value="${esc(p.id)}">${esc(p.name)}</option>`; });
       openModal('issueModal');
     }
 
     async function postJSON(path, body) {
-      const res = await fetch(API + path, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ detail: res.statusText }));
-        throw new Error(err.detail || JSON.stringify(err));
-      }
+      const res = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) { const e = await res.json().catch(() => ({detail:res.statusText})); throw new Error(e.detail || JSON.stringify(e)); }
       return await res.json();
     }
 
     async function submitProject(e) {
-      e.preventDefault();
-      const form = e.target;
-      const errDiv = document.getElementById('projectFormError');
-      errDiv.classList.remove('visible');
-
-      const data = {
-        name: form.querySelector('input[name="name"]').value.trim(),
-        slug: form.querySelector('input[name="slug"]').value.trim(),
-      };
-      const repoUrl = form.repo_url.value.trim();
-      const branch = form.default_branch.value.trim();
-      if (repoUrl) data.repo_url = repoUrl;
-      if (branch) data.default_branch = branch;
-
-      try {
-        await postJSON('/api/v1/projects', data);
-        closeModal('projectModal');
-        loadIssues();
-      } catch (err) {
-        errDiv.textContent = err.message;
-        errDiv.classList.add('visible');
-      }
+      e.preventDefault(); const f = e.target; const err = document.getElementById('projectFormError'); err.classList.remove('visible');
+      const d = { name: f.querySelector('[name="name"]').value.trim(), slug: f.querySelector('[name="slug"]').value.trim() };
+      const r = f.repo_url.value.trim(); const b = f.default_branch.value.trim();
+      if (r) d.repo_url = r; if (b) d.default_branch = b;
+      try { await postJSON('/api/v1/projects', d); closeModal('projectModal'); loadIssues(); } catch (ex) { err.textContent = ex.message; err.classList.add('visible'); }
     }
 
     async function submitIssue(e) {
-      e.preventDefault();
-      const form = e.target;
-      const errDiv = document.getElementById('issueFormError');
-      errDiv.classList.remove('visible');
+      e.preventDefault(); const f = e.target; const err = document.getElementById('issueFormError'); err.classList.remove('visible');
+      const raw = f.labels.value.trim(); const labels = raw ? raw.split(',').map(l=>l.trim()).filter(Boolean) : [];
+      const d = { project_id: f.project_id.value, title: f.title.value.trim(), priority: parseInt(f.priority.value,10), labels };
+      const desc = f.description.value.trim(); const assignee = f.assignee.value.trim();
+      if (desc) d.description = desc; if (assignee) d.assignee = assignee;
+      try { await postJSON('/api/v1/issues', d); closeModal('issueModal'); loadIssues(); } catch (ex) { err.textContent = ex.message; err.classList.add('visible'); }
+    }
 
-      const labelsRaw = form.labels.value.trim();
-      const labels = labelsRaw ? labelsRaw.split(',').map(l => l.trim()).filter(Boolean) : [];
-
-      const data = {
-        project_id: form.project_id.value,
-        title: form.title.value.trim(),
-        priority: parseInt(form.priority.value, 10),
-        labels: labels,
-      };
-      const desc = form.description.value.trim();
-      const assignee = form.assignee.value.trim();
-      if (desc) data.description = desc;
-      if (assignee) data.assignee = assignee;
-
+    // ─── Issue Actions ───
+    async function updateIssueStatus(id, status) {
       try {
-        await postJSON('/api/v1/issues', data);
-        closeModal('issueModal');
-        loadIssues();
-      } catch (err) {
-        errDiv.textContent = err.message;
-        errDiv.classList.add('visible');
-      }
+        const res = await fetch(API + '/api/v1/issues/' + id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
+        if (!res.ok) { const e = await res.json().catch(()=>({})); alert(e.detail || 'Failed'); return; }
+        closeModal('issueDetailModal'); loadIssues();
+      } catch (e) { alert(e.message); }
     }
 
-    // --- Helpers ---
-    function setBadge(status, text) {
-      const badge = document.getElementById('statusBadge');
-      badge.className = 'status-badge ' + (status === 'running' ? 'running' : 'stopped');
-      badge.querySelector('span').textContent = text;
+    function openIssueDetail(id, ident, title, desc, status, priority, assignee, labels) {
+      document.getElementById('issueDetailId').textContent = ident;
+      document.getElementById('issueDetailTitle').textContent = title;
+      document.getElementById('issueDetailDesc').textContent = desc || 'No description.';
+      const la = labels ? labels.split(',').filter(Boolean) : [];
+      document.getElementById('issueDetailMeta').innerHTML =
+        `<span class="meta-tag">P${priority}</span><span class="meta-tag">${esc(status.replace('_',' '))}</span>` +
+        (assignee ? `<span class="meta-tag">${esc(assignee)}</span>` : '') +
+        la.map(l=>`<span class="meta-tag">${esc(l)}</span>`).join('');
+      const act = document.getElementById('issueDetailActions');
+      if (status === 'human_review') {
+        act.style.display = 'flex';
+        document.getElementById('issueDetailApprove').onclick = () => updateIssueStatus(id, 'done');
+        document.getElementById('issueDetailRework').onclick = () => updateIssueStatus(id, 'rework');
+      } else { act.style.display = 'none'; }
+      openModal('issueDetailModal');
     }
 
-    function formatNumber(n) {
-      if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
-      if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K';
-      return String(n);
-    }
+    // ─── Helpers ───
+    function fmt(n) { return n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n); }
+    function fmtElapsed(s) { if (s<60) return Math.floor(s)+'s'; if (s<3600) return Math.floor(s/60)+'m'; return Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m'; }
+    function esc(s) { const d = document.createElement('div'); d.textContent = s||''; return d.innerHTML; }
 
-    function formatElapsed(seconds) {
-      if (seconds < 60) return Math.floor(seconds) + 's';
-      if (seconds < 3600) return Math.floor(seconds / 60) + 'm ' + Math.floor(seconds % 60) + 's';
-      const h = Math.floor(seconds / 3600);
-      const m = Math.floor((seconds % 3600) / 60);
-      return h + 'h ' + m + 'm';
-    }
-
-    function esc(s) {
-      const d = document.createElement('div');
-      d.textContent = s || '';
-      return d.innerHTML;
-    }
-
-    // --- Auto-refresh ---
-    async function init() {
-      await refreshData();
-      pollInterval = setInterval(refreshData, 5000);
-    }
-
+    // ─── Init ───
+    async function init() { await refreshData(); pollInterval = setInterval(refreshData, 5000); }
     init();
   </script>
 </body>

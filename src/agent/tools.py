@@ -198,11 +198,14 @@ async def _run_command(workspace: Path, args: dict) -> str:
 
 
 async def _read_file(workspace: Path, args: dict) -> str:
-    path = _validate_path(workspace, args["path"])
+    raw_path = args.get("path") or args.get("file_path") or args.get("filename") or args.get("file")
+    if not raw_path:
+        return "Error: Missing required parameter 'path'. Provide the file path relative to workspace."
+    path = _validate_path(workspace, raw_path)
     if not path.exists():
-        return f"Error: File not found: {args['path']}"
+        return f"Error: File not found: {raw_path}"
     if not path.is_file():
-        return f"Error: Not a file: {args['path']}"
+        return f"Error: Not a file: {raw_path}"
     content = path.read_text(errors="replace")
     if len(content) > 100000:
         content = content[:100000] + "\n... (truncated)"
@@ -210,10 +213,15 @@ async def _read_file(workspace: Path, args: dict) -> str:
 
 
 async def _write_file(workspace: Path, args: dict) -> str:
-    path = _validate_path(workspace, args["path"])
+    # LLMs sometimes use alternate key names for the path parameter
+    raw_path = args.get("path") or args.get("file_path") or args.get("filename") or args.get("file")
+    if not raw_path:
+        return "Error: Missing required parameter 'path'. Provide the file path relative to workspace."
+    content = args.get("content", "")
+    path = _validate_path(workspace, raw_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(args["content"])
-    return f"File written: {args['path']} ({len(args['content'])} bytes)"
+    path.write_text(content)
+    return f"File written: {raw_path} ({len(content)} bytes)"
 
 
 async def _search_files(workspace: Path, args: dict) -> str:
@@ -269,8 +277,15 @@ async def _update_issue(args: dict, tracker_client: Any, issue_id: str | None) -
 
     results = []
     if "status" in args and args["status"]:
-        await tracker_client.update_issue(issue_id, status=args["status"])
-        results.append(f"Status updated to: {args['status']}")
+        try:
+            await tracker_client.update_issue(issue_id, status=args["status"])
+            results.append(f"Status updated to: {args['status']}")
+        except Exception as e:
+            err_msg = str(e)
+            if "Invalid transition" in err_msg:
+                results.append(f"Status already compatible (skipped: {args['status']})")
+            else:
+                raise
     if "comment" in args and args["comment"]:
         await tracker_client.add_comment(issue_id, args["comment"], author="agent")
         results.append("Comment added")

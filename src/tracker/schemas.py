@@ -18,6 +18,12 @@ class ProjectCreate(BaseModel):
     default_branch: str = "main"
 
 
+class ProjectUpdate(BaseModel):
+    name: str | None = None
+    repo_url: str | None = None
+    default_branch: str | None = None
+
+
 class ProjectResponse(BaseModel):
     id: str
     name: str
